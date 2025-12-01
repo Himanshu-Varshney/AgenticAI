@@ -64,7 +64,8 @@ def run_once(user_text: str, user_profile: Dict[str, Any] | None = None) -> str:
 	graph = build_graph()
 	state = ConversationState(messages=[Message(role="user", content=user_text)], user_profile=user_profile or {})
 	result = graph.invoke(state)
-	last = result.messages[-1].content if result.messages else ""
+	messages = result.get("messages", [])
+	last = messages[-1].content if messages else ""
 	return last
 
 

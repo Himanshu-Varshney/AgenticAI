@@ -10,21 +10,35 @@ from .caching import ttl_cache
 def get_quote(ticker: str) -> Optional[Dict]:
 	try:
 		t = yf.Ticker(ticker)
-		info = t.fast_info if hasattr(t, "fast_info") else None
-		if info:
+		# Try fast_info first with correct attribute name
+		if hasattr(t, "fast_info"):
+			info = t.fast_info
+			# fast_info uses 'last_price' attribute directly, not dict
+			last_price = getattr(info, "last_price", None) or getattr(info, "lastPrice", None)
+			currency = getattr(info, "currency", "USD")
+			if last_price:
+				return {
+					"ticker": ticker,
+					"last_price": float(last_price),
+					"currency": currency or "USD",
+				}
+		# Fallback to history
+		hist = t.history(period="1d", interval="1m")
+		if not hist.empty:
 			return {
 				"ticker": ticker,
-				"last_price": float(info.get("last_price") or 0.0),
-				"currency": info.get("currency") or "USD",
+				"last_price": float(hist["Close"].iloc[-1]),
+				"currency": "USD",
 			}
-		hist = t.history(period="1d", interval="1m")
-		if hist.empty:
-			return None
-		return {
-			"ticker": ticker,
-			"last_price": float(hist["Close"].iloc[-1]),
-			"currency": "USD",
-		}
+		# Last fallback to info dict
+		info_dict = t.info
+		if info_dict and "currentPrice" in info_dict:
+			return {
+				"ticker": ticker,
+				"last_price": float(info_dict["currentPrice"]),
+				"currency": info_dict.get("currency", "USD"),
+			}
+		return None
 	except Exception:
 		return None
 

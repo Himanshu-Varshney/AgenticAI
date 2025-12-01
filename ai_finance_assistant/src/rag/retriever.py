@@ -1,7 +1,7 @@
 import os
 import yaml
 from typing import List
-from langchain_community.vectorstores import Chroma
+from langchain_chroma import Chroma
 
 from ..core.llm import LLMWrapper
 from ..core.logging import get_logger
@@ -37,7 +37,7 @@ def retrieve_context(query: str, k: int = 4) -> List[str]:
 	if vstore is None:
 		return []
 	retriever = vstore.as_retriever(search_kwargs={"k": k})
-	docs = retriever.get_relevant_documents(query)
+	docs = retriever.invoke(query)
 	return [d.page_content for d in docs]
 
 

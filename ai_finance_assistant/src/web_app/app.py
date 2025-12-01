@@ -2,6 +2,7 @@ import os
 import sys
 import yaml
 from typing import Dict
+from dotenv import load_dotenv
 
 import streamlit as st
 import plotly.express as px
@@ -11,6 +12,9 @@ import pandas as pd
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 if REPO_ROOT not in sys.path:
 	sys.path.append(REPO_ROOT)
+
+# Load environment variables from .env file
+load_dotenv(os.path.join(REPO_ROOT, "ai_finance_assistant", ".env"))
 
 from ai_finance_assistant.src.workflow.graph import run_once  # noqa: E402
 from ai_finance_assistant.src.utils.portfolio import compute_portfolio_metrics  # noqa: E402
